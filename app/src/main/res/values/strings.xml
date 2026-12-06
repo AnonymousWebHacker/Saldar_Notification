@@ -15,7 +15,7 @@
     <string name="select_all_apps">Select all applications</string>
     <string name="clear_app_selection">Clear selection</string>
     <string name="back">Back</string>
-    <string name="app_name">Message487</string>
+    <string name="app_name">Saldar Notification</string>
     <string name="connection">Connection</string>
     <string name="device_code">Device code</string>
     <string name="device_code_hint">A label sent with each event, for example personal-phone.</string>
