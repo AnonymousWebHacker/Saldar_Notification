@@ -92,6 +92,12 @@
     <string name="in_queue">В очереди</string>
     <string name="apps_selected">Приложений выбрано</string>
     <string name="manage">Настроить</string>
+    <string name="forwarding_status">Пересылка</string>
+    <string name="notification_listener_status">Служба уведомлений</string>
+    <string name="webhook_status">Webhook</string>
+    <string name="running">Работает</string>
+    <string name="stopped">Остановлена</string>
+    <string name="configured">Настроен</string>
     <string name="source_on">Включено</string>
     <string name="source_off">Выключено</string>
     <string name="needs_setup">Нужна настройка</string>
