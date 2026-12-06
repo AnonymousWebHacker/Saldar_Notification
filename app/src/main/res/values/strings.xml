@@ -92,6 +92,12 @@
     <string name="in_queue">In queue</string>
     <string name="apps_selected">Apps selected</string>
     <string name="manage">Manage</string>
+    <string name="forwarding_status">Forwarding</string>
+    <string name="notification_listener_status">Notification listener</string>
+    <string name="webhook_status">Webhook</string>
+    <string name="running">Running</string>
+    <string name="stopped">Stopped</string>
+    <string name="configured">Configured</string>
     <string name="source_on">Enabled</string>
     <string name="source_off">Off</string>
     <string name="needs_setup">Needs setup</string>
