@@ -40,7 +40,7 @@ android {
     compileSdk = 36
     buildToolsVersion = "36.0.0"
     defaultConfig {
-        applicationId = "life.andre.message487"
+        applicationId = "life.andre.message487.saldar"
         minSdk = 26
         targetSdk = 36
         testInstrumentationRunner = "life.andre.message487.DeviceTestRunner"
