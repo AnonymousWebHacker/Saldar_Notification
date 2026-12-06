@@ -1,10 +1,7 @@
 package life.andre.message487
 
-import android.Manifest
 import android.content.Intent
 import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,10 +38,6 @@ internal fun SourcesScreen(settings: ForwardingSettings, permissions: Permission
     var query by rememberSaveable { mutableStateOf("") }
     var selectedOnly by rememberSaveable { mutableStateOf(false) }
     var addPackage by rememberSaveable { mutableStateOf(false) }
-    val smsPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        model.refreshPermissions()
-        model.sms(granted)
-    }
     fun openNotificationSettings() {
         try { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
         catch (_: android.content.ActivityNotFoundException) { model.showSettingsError() }
@@ -56,9 +49,6 @@ internal fun SourcesScreen(settings: ForwardingSettings, permissions: Permission
     val allSelected = apps.isNotEmpty() && apps.all { it.packageName in settings.packages }
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            SupportingText(stringResource(R.string.sources_disclosure), Modifier.padding(bottom = 8.dp))
-        }
-        item {
             Panel {
                 SourceSwitch(Icons.Outlined.Notifications, R.string.notifications_enabled, R.string.notifications_hint,
                     settings.notifications, !busy) {
@@ -66,101 +56,13 @@ internal fun SourcesScreen(settings: ForwardingSettings, permissions: Permission
                     if (it && !permissions.notifications) openNotificationSettings()
                 }
                 if (settings.notifications) {
-                    if (!permissions.notifications) {
-                        Text(stringResource(R.string.access_needed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
-                    }
+                    if (!permissions.notifications) Text(stringResource(R.string.access_needed), color = MaterialTheme.colorScheme.error)
                     TextButton(onClick = { openNotificationSettings() }, contentPadding = PaddingValues(0.dp)) {
                         Text(stringResource(R.string.notification_access))
                     }
                     if (permissions.notifications && !connected) OutlinedButton(onClick = model::rebind) {
                         Text(stringResource(R.string.reconnect_listener))
                     }
-                }
-            }
-        }
-        item {
-            Panel {
-                SectionTitle(stringResource(R.string.preview_notifications))
-                SupportingText(stringResource(R.string.preview_capture_hint))
-                OutlinedButton(onClick = model::listNotificationPreviews,
-                    enabled = !busy && permissions.notifications && connected && settings.packages.isNotEmpty()) {
-                    Text(stringResource(R.string.preview_notifications))
-                }
-            }
-        }
-        item {
-            Panel {
-                SourceSwitch(Icons.Outlined.Sms, R.string.sms_enabled, R.string.sms_hint, settings.sms, !busy) {
-                    if (it && !permissions.sms) smsPermission.launch(Manifest.permission.RECEIVE_SMS) else model.sms(it)
-                }
-                if (settings.sms && !permissions.sms) {
-                    Text(stringResource(R.string.sms_not_granted), color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = {
-                        try { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            android.net.Uri.parse("package:${context.packageName}"))) }
-                        catch (_: android.content.ActivityNotFoundException) { model.showSettingsError() }
-                        catch (_: SecurityException) { model.showSettingsError() }
-                    }) { Text(stringResource(R.string.open_settings)) }
-                }
-            }
-        }
-        item {
-            Panel {
-                SourceSwitch(Icons.Outlined.Sms, R.string.sms_deduplication, R.string.deduplication_hint,
-                    settings.smsDeduplication, !busy, model::smsDeduplication)
-                SourceSwitch(Icons.Outlined.Notifications, R.string.notification_deduplication, R.string.deduplication_hint,
-                    settings.notificationDeduplication, !busy, model::notificationDeduplication)
-                var window by rememberSaveable {
-                    mutableStateOf(settings.deduplicationWindowSeconds.toString())
-                }
-                val seconds = window.toIntOrNull()?.takeIf { it >= 0 }
-                OutlinedTextField(
-                    value = window,
-                    onValueChange = { value ->
-                        window = value
-                        value.toIntOrNull()?.takeIf { it >= 0 }?.let(model::deduplicationWindow)
-                    },
-                    label = { Text(stringResource(R.string.deduplication_window)) },
-                    supportingText = { Text(stringResource(R.string.deduplication_window_hint)) },
-                    isError = seconds == null,
-                    enabled = !busy && (settings.smsDeduplication || settings.notificationDeduplication),
-                    singleLine = true,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-        item {
-            Panel {
-                Text(stringResource(R.string.notification_images), style = MaterialTheme.typography.titleMedium)
-                SupportingText(stringResource(R.string.notification_images_hint))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    NotificationImageFormat.entries.forEach { format ->
-                        FilterChip(selected = settings.imageFormat == format, enabled = !busy,
-                            onClick = { model.imageFormat(format) }, label = { Text(format.name) })
-                    }
-                }
-                var quality by remember(settings.imageQuality) { mutableFloatStateOf(settings.imageQuality.toFloat()) }
-                Text(stringResource(R.string.image_quality, quality.toInt()))
-                Slider(value = quality, onValueChange = { quality = it },
-                    onValueChangeFinished = { model.imageQuality(quality.toInt()) }, valueRange = 0f..100f, steps = 99,
-                    enabled = !busy && settings.imageFormat == NotificationImageFormat.JPEG,
-                    modifier = Modifier.switchLabel(stringResource(R.string.image_quality_label)))
-                if (settings.imageFormat == NotificationImageFormat.PNG) SupportingText(stringResource(R.string.png_quality_hint))
-                HorizontalDivider()
-                SourceSwitch(Icons.Outlined.Person, R.string.forward_avatars, R.string.forward_avatars_hint,
-                    settings.forwardAvatars, !busy, model::forwardAvatars)
-                SourceSwitch(Icons.Outlined.Apps, R.string.forward_app_icons, R.string.forward_app_icons_hint,
-                    settings.forwardAppIcons, !busy, model::forwardAppIcons)
-                HorizontalDivider()
-                SourceSwitch(Icons.Outlined.Image, R.string.image_limits_enabled, R.string.image_limits_hint,
-                    settings.imageLimitsEnabled, !busy, model::imageLimits)
-                if (settings.imageLimitsEnabled) {
-                    ImageLimitField(R.string.image_max_count, settings.imageMaxCount, !busy, model::imageMaxCount)
-                    ImageLimitField(R.string.image_max_edge, settings.imageMaxEdge, !busy, model::imageMaxEdge)
-                    ImageLimitField(R.string.image_max_kib, settings.imageMaxKiB, !busy, model::imageMaxKiB)
-                    ImageLimitField(R.string.image_total_kib, settings.imageTotalKiB, !busy, model::imageTotalKiB)
                 }
             }
         }
