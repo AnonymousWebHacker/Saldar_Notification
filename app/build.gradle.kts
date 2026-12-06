@@ -42,7 +42,7 @@ android {
     defaultConfig {
         applicationId = "life.andre.message487.saldar"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 35
         testInstrumentationRunner = "life.andre.message487.DeviceTestRunner"
         versionCode = 10
         versionName = "1.2.1"
